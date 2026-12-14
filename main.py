@@ -1,64 +1,47 @@
-"""Minimum spanning tree total weight (or -1 if disconnected).
-
-Fast Kruskal in pure Python:
-- The whole input is split and converted with map(int, ...) so tokenising
-  and integer parsing run in C.
-- Each edge is packed into a single int, (w << 32) | (u << 16) | v
-  (vertices are < 50000 < 2**16), so sorting the edges by weight is one
-  C-level sort of plain ints with no tuple comparisons or key calls.
-- Union-find uses union by size and path halving, inlined in the scan
-  loop; an edge whose endpoints already share a parent pointer is in
-  one tree and is skipped without a find. The scan stops as soon as
-  n - 1 tree edges are taken.
-Weights and the total are exact Python ints, so totals past 2**63 are
-written in full.
-"""
-
 import os
 
 
 def main():
-    environ = os.environ
-    input_dir = environ.get("MAKEFUN_INPUT_DIR", "/input")
-    output_dir = environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    name = os.listdir(input_dir)[0]
-    with open(input_dir + "/" + name, "rb") as f:
-        data = f.read()
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR") or "/input"
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    name = next(f for f in os.listdir(in_dir) if f.endswith(".in"))
+    with open(os.path.join(in_dir, name), "rb") as fh:
+        nums = list(map(int, fh.read().split()))
 
-    it = map(int, data.split())
-    n = next(it)
-    m = next(it)
+    n, m = nums[0], nums[1]
     if n == 1:
         answer = 0
     elif m < n - 1:
         answer = -1
     else:
-        edges = [(w << 32) | (u << 16) | v for u, v, w in zip(it, it, it)]
+        # Pack each edge into one int: weight in the high bits, then the
+        # two endpoints (each < 65536), so a plain int sort orders by
+        # weight with exact integer arithmetic throughout.
+        edges = [
+            (w << 32) | (u << 16) | v
+            for u, v, w in zip(nums[2::3], nums[3::3], nums[4::3])
+            if u != v
+        ]
         edges.sort()
+
         parent = list(range(n))
         size = [1] * n
         need = n - 1
         taken = 0
         total = 0
         for e in edges:
-            uv = e & 4294967295
-            u = uv >> 16
-            v = uv & 65535
-            pu = parent[u]
-            pv = parent[v]
-            if pu == pv:
-                # Same parent pointer (loops included): already one tree.
+            u = (e >> 16) & 0xFFFF
+            v = e & 0xFFFF
+            if parent[u] == parent[v]:
                 continue
-            ru = pu
+            ru = u
             while parent[ru] != ru:
                 parent[ru] = parent[parent[ru]]
                 ru = parent[ru]
-            parent[u] = ru
-            rv = pv
+            rv = v
             while parent[rv] != rv:
                 parent[rv] = parent[parent[rv]]
                 rv = parent[rv]
-            parent[v] = rv
             if ru != rv:
                 if size[ru] < size[rv]:
                     ru, rv = rv, ru
@@ -70,9 +53,9 @@ def main():
                     break
         answer = total if taken == need else -1
 
-    out_name = name[:-3] + ".out" if name.endswith(".in") else name + ".out"
-    with open(output_dir + "/" + out_name, "w") as f:
-        f.write(str(answer) + "\n")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, name[:-3] + ".out"), "w") as fh:
+        fh.write(str(answer) + "\n")
 
 
 main()
