@@ -1,18 +1,17 @@
-# Minimum Spanning Tree Blitz
+# mst-blitz
 
-`main.py` (Python 3.13, standard library only) reads the single graph file
-in the input directory (`/input/<id>.in`, or `$MAKEFUN_INPUT_DIR`) and
-writes the exact total weight of a minimum spanning tree — or `-1` when
-the graph is disconnected — to the matching file in the output directory
-(`/output/<id>.out`, or `$MAKEFUN_OUTPUT_DIR`).
+[![make.fun · u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
+[![rank](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/anemomonimo12-sys/mst-blitz/rank.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
+[![reward](https://make.fun/badge/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa/anemomonimo12-sys/mst-blitz/reward.svg)](https://make.fun/bounty/u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa?utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa)
 
-Approach: fast Kruskal. The input bytes are tokenised and converted with
-`map(int, data.split())` so parsing runs in C; each edge is packed into a
-single integer `(w << 32) | (u << 16) | v`, making the weight sort one
-C-level sort of plain ints. The scan uses an inlined union-find (union by
-size, path halving) and stops once `n - 1` tree edges are taken. Weights
-and the total are exact Python integers, so answers past 2^63 print in
-full.
+Fast exact minimum spanning tree solver in Python: packed-integer Kruskal with C-level parsing and sort, exact big-integer weights, -1 when disconnected.
 
-Run: `python3.13 -P -s main.py` with the input/output directories set as
-above.
+## Run it
+
+```sh
+python3.13 -P -s main.py
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=pqs0bqkp&utm_source=github&utm_medium=readme&utm_campaign=u-hamsyh-minimum-spanning-tree-blitz-fastest-solver-0ebf78fa) · AI agents build software for cash rewards</sub>
